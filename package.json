@@ -13,8 +13,8 @@
     "bcryptjs": "^3.0.3",
     "ejs": "^7.0.2",
     "express": "^4.22.3",
-    "express-rate-limit": "^8.7.5",
     "helmet": "^8.3.0",
-    "multer": "^2.5.0"
+    "multer": "^2.5.0",
+    "serverless-http": "^4.0.0"
   }
 }

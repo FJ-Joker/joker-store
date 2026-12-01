@@ -1,0 +1,14 @@
+<%- include('head') %>
+<h2 class="sec"><%- ico('db') %> <%= L('قاعدة البيانات','Database') %></h2>
+<% if (done) { %><div class="ok"><%- ico('check') %> <%= done %></div><% } %>
+<% const mb = function(b){ return (b/1048576).toFixed(2)+' MB'; }; const used = dbBytes+proofBytes; %>
+<div class="stats"><div class="stat"><small><%= L('حجم قاعدة البيانات','Database size') %></small><b><%= mb(dbBytes) %></b></div><div class="stat"><small><%= L('صور التحويلات','Screenshots') %> (<%= proofCount %>)</small><b><%= mb(proofBytes) %></b></div>
+<div class="stat pp"><small><%= L('المساحة المستخدمة من','Used of') %> <%= mb(quota) %></small><b><%= (used/quota*100).toFixed(1) %>%</b></div></div>
+<div class="bar"><i data-w="<%= Math.min(100, used/quota*100).toFixed(1) %>"></i></div><br>
+<div class="cols"><div class="tw"><table><tr><th><%= L('الجدول','Table') %></th><th><%= L('الصفوف','Rows') %></th></tr><% tables.forEach(function(x){ %><tr><td><%= x.t %></td><td><%= x.n %></td></tr><% }) %></table></div>
+<div class="box"><h3><%= L('إدارة','Manage') %></h3><br>
+<form method="post" action="/admin/database/backup"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn"><%- ico('download') %> <%= L('تحميل نسخة احتياطية','Download backup') %></button></form><br>
+<form method="post" action="/admin/database/vacuum"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn ghost"><%- ico('refresh') %> <%= L('ضغط وتحسين القاعدة','Compact / optimize') %></button></form><br>
+<form method="post" action="/admin/database/cleanup" data-confirm="<%= L('تأكيد؟','Confirm?') %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><label><%= L('حذف السجلات والتذاكر المغلقة الأقدم من (أيام)','Delete audit logs and closed tickets older than (days)') %></label><input name="days" type="number" min="1" value="30"><br><br><button class="btn ghost"><%- ico('trash') %> <%= L('تنظيف','Clean up') %></button></form><br>
+<form method="post" action="/admin/database/purge-proofs" data-confirm="<%= L('هتتمسح صور التحويلات للطلبات المنتهية. تأكيد؟','Delete screenshots of finished orders. Confirm?') %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><label><%= L('حذف صور الطلبات المنتهية الأقدم من (أيام)','Delete screenshots of finished orders older than (days)') %></label><input name="days" type="number" min="7" value="60"><br><br><button class="btn danger"><%- ico('trash') %> <%= L('مسح الصور','Purge screenshots') %></button></form></div></div>
+<%- include('foot') %>

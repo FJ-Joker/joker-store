@@ -1,0 +1,26 @@
+<%- include('head') %>
+<div class="box"><h2 class="sec"><span dir="ltr"><%= o.code %></span> <span class="st <%= o.status %>"><%= t(o.status) %></span></h2>
+<div class="cols"><div>
+ <div class="sumrow"><span><%= t('email') %></span><span><%= o.email %></span></div>
+ <div class="sumrow"><span><%= t('name') %></span><span><%= o.uname %></span></div>
+ <div class="sumrow"><span><%= t('phone') %></span><span dir="ltr"><%= o.uphone %></span></div>
+ <div class="sumrow"><span><%= L('المنتج','Product') %></span><span><%= pick(o,'product_name') %> ×<%= o.qty %></span></div>
+ <% Object.keys(fields).forEach(function(k){ %><div class="sumrow"><span><%= k %></span><b dir="ltr"><%= fields[k] %></b></div><% }) %>
+ <div class="sumrow"><span><%= L('التسليم','Delivery') %></span><span><%= o.delivery==='account' ? 'WhatsApp' : 'ID' %></span></div>
+ <div class="sumrow"><span><%= t('subtotal') %></span><span><%= fmt(o.subtotal) %></span></div>
+ <div class="sumrow"><span><%= t('discount') %> <%= o.coupon_code||'' %></span><span>-<%= fmt(o.discount) %></span></div>
+ <div class="sumrow"><span><%= t('points_discount') %> (<%= o.points_used %>)</span><span>-<%= fmt(o.points_discount) %></span></div>
+ <div class="sumrow tot"><span><%= t('total') %></span><span><%= fmt(o.total) %></span></div>
+ <div class="sumrow"><span><%= L('تكلفة التاجر','Merchant cost') %></span><span><%= fmt(o.unit_cost*o.qty) %></span></div>
+ <div class="sumrow"><span><%= L('الربح','Profit') %></span><b><%= fmt(o.total - o.unit_cost*o.qty) %></b></div>
+ <div class="sumrow"><span><%= t('pay_method') %></span><span><%= t(o.pay_method) %></span></div>
+ <div class="sumrow"><span><%= t('sender_number') %></span><b dir="ltr"><%= o.sender_number %></b></div>
+</div><div>
+ <% if (o.proof_file!=='purged') { %><a href="/proof/<%= o.id %>" target="_blank" rel="noopener"><img class="proof" src="/proof/<%= o.id %>" alt="proof"></a><% } else { %><p class="hint">screenshot purged</p><% } %>
+ <form method="post" action="/admin/orders/<%= o.id %>"><input type="hidden" name="_csrf" value="<%= csrf %>">
+ <label><%= t('admin_note') %></label><textarea name="admin_note" maxlength="500"><%= o.admin_note %></textarea>
+ <label><%= t('status') %></label><select name="status"><% ['pending','processing','completed','rejected'].forEach(function(s){ %><option value="<%= s %>" <%= o.status===s?'selected':'' %>><%= t(s) %></option><% }) %></select>
+ <% if (['completed','rejected'].includes(o.status)) { %><p class="hint"><%= L('الطلب منتهي ولا يمكن تغيير حالته (الملاحظة فقط).','Finished order: status is locked (note only).') %></p><% } %><br>
+ <button class="btn"><%= t('save') %></button></form>
+</div></div></div>
+<%- include('foot') %>

@@ -1,0 +1,8 @@
+<%- include('head') %>
+<h2 class="sec"><%= L('المستخدمين','Users') %></h2>
+<form class="filters" method="get"><input name="q" value="<%= q %>" maxlength="60"><button class="btn"><%- ico('search') %></button></form>
+<div class="tw"><table><tr><th>#</th><th><%= t('name') %></th><th><%= t('email') %></th><th><%= L('طلبات','Orders') %></th><th><%- ico('star') %></th><th></th></tr>
+<% users.forEach(function(u){ %><tr><td><%= u.id %></td><td><%= u.name %> <% if(u.role==='admin'){ %><span class="st processing">admin</span><% } %> <% if(u.banned){ %><span class="st rejected">banned</span><% } %></td><td><%= u.email %></td><td><%= u.orders %></td><td><%= u.points %></td>
+<td><form class="inline" method="post" action="/admin/users/<%= u.id %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><input class="pts" name="delta" type="number" placeholder="±<%- ico('star') %>"><button class="btn ghost sm" name="action" value="points"><%- ico('star') %></button>
+<% if(u.role!=='admin'){ %><button class="btn <%= u.banned?'ghost':'danger' %> sm" name="action" value="<%= u.banned?'unban':'ban' %>"><%= u.banned?'unban':'ban' %></button><% } %></form></td></tr><% }) %></table></div>
+<%- include('foot') %>

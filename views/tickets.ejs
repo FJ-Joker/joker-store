@@ -1,0 +1,11 @@
+<%- include('partials/head',{title:t('tickets')}) %>
+<div class="two">
+<div><h2 class="sec"><%= t('tickets') %></h2><div class="tw"><table><tr><th>#</th><th><%= t('subject') %></th><th><%= t('status') %></th><th><%= t('date') %></th></tr>
+<% tickets.forEach(function(k){ %><tr><td><%= k.id %></td><td><a href="/tickets/<%= k.id %>"><%= k.subject %></a></td><td><span class="st <%= k.status %>"><%= t(k.status) %></span></td><td><%= fdate(k.updated_at) %></td></tr><% }) %>
+<% if (!tickets.length) { %><tr><td colspan="4" class="hint"><%= t('no_results') %></td></tr><% } %></table></div></div>
+<div class="box"><h3><%= t('new_ticket') %></h3><form method="post" action="/tickets"><input type="hidden" name="_csrf" value="<%= csrf %>">
+<label><%= t('subject') %></label><input name="subject" required minlength="3" maxlength="100">
+<label><%= t('order_code') %></label><select name="order"><option value="">—</option><% orders.forEach(function(o){ %><option value="<%= o.code %>"><%= o.code %></option><% }) %></select>
+<label><%= t('message') %></label><textarea name="message" required maxlength="2000"></textarea><div class="note"><%- ico('lock') %> <%= t('no_password_note') %></div><button class="btn"><%= t('send') %></button></form></div>
+</div>
+<%- include('partials/foot') %>

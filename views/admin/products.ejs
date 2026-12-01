@@ -1,0 +1,7 @@
+<%- include('head') %>
+<h2 class="sec"><%= L('المنتجات','Products') %> <a class="btn sm" href="/admin/products/new">+ <%= t('add') %></a></h2>
+<div class="tw"><table><tr><th>#</th><th><%= t('name') %></th><th><%= L('القسم','Category') %></th><th><%= L('السعر','Price') %></th><th><%= L('تكلفة التاجر','Cost') %></th><th><%= L('الهامش','Margin') %></th><th><%= L('المخزون','Stock') %></th><th></th></tr>
+<% products.forEach(function(p){ %><tr><td><%= p.id %></td><td><%= pick(p,'name') %> <% if(!p.active){ %><span class="st rejected">off</span><% } %></td><td><%= p.cat %></td><td><%= fmt(p.price) %></td><td><%= fmt(p.cost) %></td><td><%= p.cost>0 ? fmt((p.price-p.cost)/p.cost*100)+'%' : '—' %></td><td><%= p.stock<0?'∞':p.stock %></td>
+<td><a class="btn ghost sm" href="/admin/products/<%= p.id %>"><%= t('edit') %></a>
+<form class="inline" method="post" action="/admin/products/<%= p.id %>/delete" data-confirm="<%= L('تأكيد الحذف؟','Delete?') %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn danger sm"><%= t('delete') %></button></form></td></tr><% }) %></table></div>
+<%- include('foot') %>

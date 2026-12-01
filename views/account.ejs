@@ -1,0 +1,15 @@
+<%- include('partials/head',{title:t('account')}) %>
+<div class="cols">
+ <div class="box"><h2 class="sec"><%= user.name %></h2><p class="hint"><%= user.email %></p><br>
+  <div class="stat pp"><small><%= t('my_points') %></small><b><%- ico('star') %> <%= user.points %></b></div><p class="hint"><%= t('points_info') %></p></div>
+ <div class="box"><h3><%= L('تغيير كلمة المرور','Change password') %></h3>
+  <form method="post" action="/account/password"><input type="hidden" name="_csrf" value="<%= csrf %>">
+  <label><%= L('الحالية','Current') %></label><input type="password" name="current" required maxlength="72" autocomplete="current-password">
+  <label><%= L('الجديدة','New') %></label><input type="password" name="password" required minlength="8" maxlength="72" autocomplete="new-password"><br><br>
+  <button class="btn"><%= t('save') %></button></form></div>
+</div><br>
+<h2 class="sec"><%= t('orders') %></h2>
+<div class="tw"><table><tr><th><%= t('order_code') %></th><th><%= L('المنتج','Product') %></th><th><%= t('total') %></th><th><%= t('status') %></th><th><%= t('date') %></th></tr>
+<% orders.forEach(function(o){ %><tr><td><a href="/order/<%= o.code %>"><b><%= o.code %></b></a></td><td><%= pick(o,'product_name') %> ×<%= o.qty %></td><td><%= fmt(o.total) %> <%= t('egp') %></td><td><span class="st <%= o.status %>"><%= t(o.status) %></span></td><td><%= fdate(o.created_at) %></td></tr><% }) %>
+<% if (!orders.length) { %><tr><td colspan="5" class="hint"><%= t('no_results') %></td></tr><% } %></table></div>
+<%- include('partials/foot') %>

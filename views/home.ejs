@@ -1,0 +1,27 @@
+<%- include('partials/head') %>
+<section class="hero">
+  <div class="hero-txt rv">
+    <span class="eyebrow"><%- ico('bolt') %> <%= L('شحن فوري على مدار الساعة','Instant top-ups, around the clock') %></span>
+    <h1><b><%= t('hero_title') %></b></h1>
+    <p><%= t('hero_sub') %></p>
+    <div class="hero-cta"><a class="btn lg" href="/shop"><%= t('browse') %> <%- ico('arrow','flip') %></a><% if (!user) { %><a class="btn ghost lg" href="/register"><%= t('register') %></a><% } %></div>
+    <div class="trust"><span><%- ico('shield') %> <%= t('secure') %></span><span><%- ico('bolt') %> <%= t('fast') %></span><span><%- ico('headset') %> <%= t('support247') %></span></div>
+  </div>
+  <div class="hero-art rv" aria-hidden="true">
+    <div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
+    <div class="orb"><%- ico('logo','big') %></div>
+    <div class="chip c1"><%- ico('diamond') %></div><div class="chip c2"><%- ico('crosshair') %></div><div class="chip c3"><%- ico('coin') %></div><div class="chip c4"><%- ico('crown') %></div>
+  </div>
+</section>
+<h2 class="sec"><%= t('games') %></h2>
+<div class="cats">
+<% cats.forEach(function(c,i){ %><a class="cat rv" href="/shop?c=<%= c.id %>"><div class="ic c-<%= c.color %>"><%- ico(c.icon) %></div><span><%= pick(c,'name') %></span><%- ico('arrow','flip go') %></a><% }) %>
+</div>
+<h2 class="sec"><%= L('الأكثر طلباً','Popular') %></h2>
+<div class="grid"><% feat.forEach(function(p){ %><%- include('partials/pcard',{p:p}) %><% }) %></div>
+<div class="steps">
+  <div class="rv"><i>1</i><b><%= L('اختار المنتج','Pick a product') %></b><span><%= L('شدات أو جواهر أو بطاقات','UC, diamonds or gift cards') %></span></div>
+  <div class="rv"><i>2</i><b><%= L('حوّل وارفع السكرين شوت','Pay and upload proof') %></b><span><%= L('فودافون كاش أو إنستا باي','Vodafone Cash or InstaPay') %></span></div>
+  <div class="rv"><i>3</i><b><%= L('استلم الشحن','Get your top-up') %></b><span><%= L('بعد مراجعة سريعة لطلبك','After a quick order review') %></span></div>
+</div>
+<%- include('partials/foot') %>

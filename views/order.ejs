@@ -1,0 +1,21 @@
+<%- include('partials/head',{title:o.code}) %>
+<div class="box">
+ <h2 class="sec"><%= t('order_code') %>: <span dir="ltr"><%= o.code %></span></h2>
+ <p class="ok"><%= t('order_placed') %></p>
+ <div class="row2">
+ <div><div class="sumrow"><span><%= L('المنتج','Product') %></span><span><%= pick(o,'product_name') %> ×<%= o.qty %></span></div>
+ <% Object.keys(fields).forEach(function(k){ %><div class="sumrow"><span><%= k %></span><span dir="ltr"><%= fields[k] %></span></div><% }) %>
+ <div class="sumrow"><span><%= t('subtotal') %></span><span><%= fmt(o.subtotal) %></span></div>
+ <% if (o.discount>0) { %><div class="sumrow"><span><%= t('discount') %> (<%= o.coupon_code %>)</span><span>-<%= fmt(o.discount) %></span></div><% } %>
+ <% if (o.points_discount>0) { %><div class="sumrow"><span><%= t('points_discount') %></span><span>-<%= fmt(o.points_discount) %></span></div><% } %>
+ <div class="sumrow tot"><span><%= t('total') %></span><span><%= fmt(o.total) %> <%= t('egp') %></span></div></div>
+ <div><div class="sumrow"><span><%= t('status') %></span><span class="st <%= o.status %>"><%= t(o.status) %></span></div>
+ <div class="sumrow"><span><%= t('pay_method') %></span><span><%= t(o.pay_method) %></span></div>
+ <div class="sumrow"><span><%= t('date') %></span><span><%= fdate(o.created_at) %></span></div>
+ <% if (o.admin_note) { %><div class="note"><b><%= t('admin_note') %>:</b> <%= o.admin_note %></div><% } %>
+ <% if (o.points_awarded) { %><div class="ok"><%- ico('star') %> <%= t('sold_with_points') %>: <%= o.points_awarded %></div><% } %></div>
+ </div>
+ <% if (o.delivery==='account' && wa && ['pending','processing'].includes(o.status)) { %><br><div class="note"><%- ico('chat') %> <%= t('whatsapp_note') %></div><a class="btn" href="<%= wa %>" target="_blank" rel="noopener noreferrer"><%- ico('chat') %> <%= t('continue_whatsapp') %></a><% } %>
+ <% if (o.proof_file!=='purged') { %><br><br><img class="proof" src="/proof/<%= o.id %>" alt="proof"><% } %>
+</div>
+<%- include('partials/foot') %>

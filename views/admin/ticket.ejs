@@ -1,0 +1,6 @@
+<%- include('head') %>
+<div class="box"><h2 class="sec">#<%= tk.id %> · <%= tk.subject %> <span class="st <%= tk.status %>"><%= t(tk.status) %></span></h2><p class="hint"><%= tk.email %></p>
+<% msgs.forEach(function(m){ %><div class="msg <%= m.is_admin?'adm':'' %>"><small><%= m.is_admin ? L('الدعم','Support') : tk.email %> · <%= fdate(m.created_at) %></small><%= m.body %></div><% }) %>
+<form method="post" action="/admin/tickets/<%= tk.id %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><textarea name="message" maxlength="2000"></textarea><br><br>
+<button class="btn"><%= t('reply') %></button> <% if (tk.status==='open') { %><button class="btn ghost" name="close" value="1"><%= t('close') %></button><% } else { %><button class="btn ghost" name="reopen" value="1"><%= L('إعادة فتح','Reopen') %></button><% } %></form></div>
+<%- include('foot') %>

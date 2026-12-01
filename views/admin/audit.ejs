@@ -1,0 +1,5 @@
+<%- include('head') %>
+<h2 class="sec"><%- ico('shield') %> <%= L('سجل الأمان','Audit log') %></h2>
+<div class="tw"><table><tr><th><%= t('date') %></th><th><%= t('email') %></th><th>Action</th><th>Detail</th><th>IP</th></tr>
+<% rows.forEach(function(r){ %><tr><td><%= fdate(r.ts) %></td><td><%= r.email||'—' %></td><td><%= r.action %></td><td><%= r.detail %></td><td dir="ltr"><%= r.ip %></td></tr><% }) %></table></div>
+<%- include('foot') %>

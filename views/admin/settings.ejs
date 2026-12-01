@@ -1,0 +1,20 @@
+<%- include('head') %>
+<h2 class="sec"><%= L('الإعدادات','Settings') %></h2>
+<% if (saved) { %><div class="ok"><%- ico('check') %> <%= L('تم الحفظ','Saved') %></div><% } %>
+<form class="box" method="post" action="/admin/settings"><input type="hidden" name="_csrf" value="<%= csrf %>">
+<h3><%= L('الموقع','Site') %></h3>
+<div class="row2"><div><label><%= L('اسم الموقع','Site name') %></label><input name="site_name" value="<%= s.site_name %>" maxlength="40" required></div>
+<div><label><input type="checkbox" name="maintenance" value="1" <%= s.maintenance==='1'?'checked':'' %>> <%- ico('gear') %> <%= L('وضع الصيانة (إيقاف مؤقت للموقع)','Maintenance mode (pause the site)') %></label><label><input type="checkbox" name="registration_open" value="1" <%= s.registration_open==='1'?'checked':'' %>> <%= L('التسجيل مفتوح','Registration open') %></label></div></div>
+<div class="row2"><div><label>رسالة الصيانة (عربي)</label><input name="maintenance_msg_ar" value="<%= s.maintenance_msg_ar %>" maxlength="200"></div><div><label>Maintenance message (EN)</label><input name="maintenance_msg_en" value="<%= s.maintenance_msg_en %>" maxlength="200" dir="ltr"></div></div>
+<div class="row2"><div><label>إعلان أعلى الموقع (عربي)</label><input name="announcement_ar" value="<%= s.announcement_ar %>" maxlength="200"></div><div><label>Top announcement (EN)</label><input name="announcement_en" value="<%= s.announcement_en %>" maxlength="200" dir="ltr"></div></div>
+<h3><br><%= L('الدفع والتواصل (قابلة للتغيير في أي وقت)','Payments & contact (change anytime)') %></h3>
+<div class="row3"><div><label><%- ico('phone') %> <%= t('vodafone') %></label><input name="pay_vodafone" value="<%= s.pay_vodafone %>" maxlength="20" dir="ltr"></div>
+<div><label><%- ico('bank') %> <%= t('instapay') %></label><input name="pay_instapay" value="<%= s.pay_instapay %>" maxlength="60" dir="ltr"></div>
+<div><label><%- ico('chat') %> WhatsApp (<%= L('مع كود الدولة بدون +','with country code, no +') %>)</label><input name="whatsapp" value="<%= s.whatsapp %>" maxlength="20" dir="ltr"></div></div>
+<h3><br><%- ico('star') %> <%= L('نظام النقاط','Points system') %></h3>
+<div class="row2"><div><label><%= L('نقاط مكتسبة لكل 100 ج.م','Points earned per 100 EGP') %></label><input name="points_earn_per_100" type="number" step="0.01" min="0" value="<%= s.points_earn_per_100 %>"></div>
+<div><label><%= L('قيمة كل 100 نقطة (ج.م)','Value of 100 points (EGP)') %></label><input name="points_value_per_100" type="number" step="0.01" min="0" value="<%= s.points_value_per_100 %>"></div>
+<div><label><%= L('أقصى نسبة خصم بالنقاط %','Max discount via points %') %></label><input name="points_max_pct" type="number" min="0" max="90" value="<%= s.points_max_pct %>"></div>
+<div><label><%= L('أقل عدد نقاط للاستبدال','Min points to redeem') %></label><input name="points_min_redeem" type="number" min="1" value="<%= s.points_min_redeem %>"></div></div><br>
+<button class="btn"><%= t('save') %></button></form>
+<%- include('foot') %>

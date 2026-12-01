@@ -1,0 +1,38 @@
+<%- include('partials/head',{title:t('checkout')}) %>
+<h2 class="sec"><%= t('checkout') %>: <%= pick(p,'name') %></h2>
+<% if (err) { %><div class="err"><%= err %></div><% } %>
+<form id="checkout-form" method="post" action="/checkout/<%= p.id %>" enctype="multipart/form-data" data-quote="/api/quote/<%= p.id %>" data-badcoupon="<%= L('كود الخصم غير صالح','Coupon not valid') %>">
+<input type="hidden" name="_csrf" value="<%= csrf %>">
+<div class="two">
+ <div class="box">
+  <% fields.forEach(function(f){ %><label><%= pick(f,'label') %><%= f.required ? ' *' : '' %></label><input name="f_<%= f.key %>" value="<%= v['f_'+f.key]||'' %>" maxlength="100" <%= f.required?'required':'' %> autocomplete="off"><% }) %>
+  <div class="note"><%- ico('lock') %> <%= t('no_password_note') %></div>
+  <% if (p.delivery==='account') { %><div class="note"><%- ico('chat') %> <%= t('whatsapp_note') %></div><% } %>
+  <div class="row2"><div><label><%= t('qty') %></label><input type="number" name="qty" min="1" max="10" value="<%= v.qty||1 %>"></div>
+  <div><label><%= t('coupon') %></label><input name="coupon" value="<%= v.coupon||'' %>" maxlength="40" dir="ltr" autocomplete="off"><span class="hint" id="q-cerr"></span></div></div>
+  <% if (user.points >= parseInt(site.points_min_redeem)) { %>
+  <label><input type="checkbox" name="use_points" value="1" <%= v.use_points?'checked':'' %>> <%= t('use_points') %> (<%= t('your_points') %>: <%= user.points %>)</label>
+  <input type="number" name="points" min="0" max="<%= user.points %>" value="<%= v.points||user.points %>">
+  <span class="hint"><%= L('كل 100 نقطة = ','Every 100 points = ') %><%= site.points_value_per_100 %> <%= t('egp') %> · <%= L('حد أقصى ','max ') %><%= site.points_max_pct %>%</span>
+  <% } %>
+  <label><%= t('pay_method') %></label>
+  <div class="pay">
+   <label><input type="radio" name="pay_method" value="vodafone" <%= v.pay_method!=='instapay'?'checked':'' %>><span><%- ico('phone') %> <%= t('vodafone') %></span></label>
+   <label><input type="radio" name="pay_method" value="instapay" <%= v.pay_method==='instapay'?'checked':'' %>><span><%- ico('bank') %> <%= t('instapay') %></span></label>
+  </div>
+  <div data-pm="vodafone"><div class="hint"><br><%= t('pay_to') %>:</div><div class="paynum"><%= site.pay_vodafone || '—' %></div></div>
+  <div data-pm="instapay" hidden><div class="hint"><br><%= t('pay_to') %>:</div><div class="paynum"><%= site.pay_instapay || '—' %></div></div>
+  <label><%= t('sender_number') %> *</label><input name="sender_number" value="<%= v.sender_number||'' %>" required maxlength="40" dir="ltr" autocomplete="off">
+  <label><%= t('proof') %> *</label><input type="file" name="proof" accept="image/png,image/jpeg,image/webp" required><span class="hint"><%= t('proof_hint') %></span>
+ </div>
+ <div class="box">
+  <h3><%= pick(p,'name') %></h3><br>
+  <div class="sumrow"><span><%= t('price') %></span><span><%= fmt(p.price) %> <%= t('egp') %></span></div>
+  <div class="sumrow"><span><%= t('subtotal') %></span><span id="q-sub"><%= fmt(calc.subtotal) %></span></div>
+  <div class="sumrow"><span><%= t('discount') %></span><span id="q-disc">-<%= fmt(calc.discount) %></span></div>
+  <div class="sumrow"><span><%= t('points_discount') %></span><span id="q-pd">-<%= fmt(calc.pdisc) %></span></div>
+  <div class="sumrow tot"><span><%= t('total') %></span><span><span id="q-total"><%= fmt(calc.total) %></span> <%= t('egp') %></span></div><br>
+  <button class="btn block"><%- ico('check') %> <%= t('place_order') %></button>
+ </div>
+</div></form>
+<%- include('partials/foot') %>

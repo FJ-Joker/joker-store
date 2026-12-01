@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="<%= lang %>" dir="<%= dir %>">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title><%= typeof title !== 'undefined' ? title + ' | ' : '' %><%= site.site_name %></title>
+<meta name="theme-color" content="#09051a">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<%- include('sprite') %>
+<% const ann = lang==='ar' ? site.announcement_ar : site.announcement_en; if (ann) { %><div class="ann"><%= ann %></div><% } %>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/"><i><%- ico('logo') %></i><%= site.site_name %></a>
+  <button class="btn ghost sm menu-btn" id="menu-btn" type="button" aria-label="menu"><%- ico('menu') %></button>
+  <nav class="main" id="nav">
+    <a href="/" class="<%= path==='/'?'on':'' %>"><%= t('home') %></a>
+    <a href="/shop" class="<%= path.startsWith('/shop')||path.startsWith('/p/')?'on':'' %>"><%= t('shop') %></a>
+    <% if (user) { %><a href="/account" class="<%= path==='/account'?'on':'' %>"><%= t('orders') %></a><a href="/tickets" class="<%= path.startsWith('/tickets')?'on':'' %>"><%= t('tickets') %></a><% } %>
+    <% if (user && user.role==='admin') { %><a href="/admin"><%= t('admin') %></a><% } %>
+  </nav>
+  <div class="hdr-act">
+    <a class="btn ghost sm" href="/lang/<%= lang==='ar'?'en':'ar' %>"><%= t('language') %></a>
+    <% if (user) { %>
+      <span class="hide-m hint"><%- ico('star') %> <%= user.points %></span>
+      <form method="post" action="/logout" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn ghost sm"><%= t('logout') %></button></form>
+    <% } else { %>
+      <a class="btn ghost sm hide-m" href="/login"><%= t('login') %></a><a class="btn sm" href="/register"><%= t('register') %></a>
+    <% } %>
+  </div>
+</div></header>
+<main><div class="wrap">

@@ -1,0 +1,6 @@
+<a class="pc rv" href="/p/<%= p.id %>">
+  <div class="art c-<%= p.color %>"><span class="grain"></span><%- ico(p.icon,'big') %><% if (p.badge) { %><span class="badge"><%= p.badge %></span><% } %></div>
+  <div class="body"><small><%= pick(p,'cat') %></small><h3><%= pick(p,'name') %></h3>
+  <div class="row"><span class="price"><%= fmt(p.price) %> <small><%= t('egp') %></small></span>
+  <% if (p.stock === 0) { %><span class="st rejected"><%= t('out_of_stock') %></span><% } else { %><span class="go-btn"><%- ico('cart') %></span><% } %></div></div>
+</a>

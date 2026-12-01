@@ -1,0 +1,8 @@
+<%- include('../partials/head',{title:t('admin')}) %>
+<div class="adm-wrap">
+<aside class="side">
+<% [['','chart',L('الرئيسية','Overview'),'dashboard'],['/orders','receipt',L('الطلبات','Orders'),'orders'],['/products','gamepad',L('المنتجات','Products'),'product'],['/categories','folder',L('الأقسام','Categories'),'categories'],['/coupons','tag',L('الكوبونات','Coupons'),'coupons'],['/tickets','chat',L('التذاكر','Tickets'),'tickets'],['/users','users',L('المستخدمين','Users'),'users'],['/settings','gear',L('الإعدادات','Settings'),'settings'],['/database','db',L('قاعدة البيانات','Database'),'database'],['/audit','shield',L('سجل الأمان','Audit log'),'audit']].forEach(function(i){ %>
+<a class="<%= section===i[3]?'on':'' %>" href="/admin<%= i[0] %>"><%- ico(i[1]) %><%= i[2] %></a>
+<% }) %>
+</aside>
+<section>

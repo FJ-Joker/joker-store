@@ -1,0 +1,12 @@
+<%- include('partials/head',{title:t('register')}) %>
+<div class="box auth"><h1><%= t('register') %></h1>
+<% if (err) { %><div class="err"><%= err %></div><% } %>
+<form method="post" action="/register"><input type="hidden" name="_csrf" value="<%= csrf %>">
+<label><%= t('name') %></label><input name="name" value="<%= v.name||'' %>" required maxlength="60" autocomplete="name">
+<label><%= t('email') %></label><input type="email" name="email" value="<%= v.email||'' %>" required maxlength="254" autocomplete="email">
+<label><%= t('phone') %></label><input type="tel" name="phone" value="<%= v.phone||'' %>" maxlength="20" dir="ltr" autocomplete="tel">
+<label><%= t('password') %></label><input type="password" name="password" required minlength="8" maxlength="72" autocomplete="new-password">
+<label><%= t('confirm_password') %></label><input type="password" name="password2" required minlength="8" maxlength="72" autocomplete="new-password"><br><br>
+<button class="btn block"><%= t('register') %></button></form>
+<br><a class="hint" href="/login"><%= t('login') %> <%- ico('arrow','rt') %></a></div>
+<%- include('partials/foot') %>

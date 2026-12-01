@@ -1,0 +1,19 @@
+<%- include('partials/head',{title:pick(p,'name')}) %>
+<div class="two">
+ <div class="box pbox">
+  <div class="pimg c-<%= p.color %>"><span class="grain"></span><%- ico(p.icon,'big') %></div>
+  <p class="hint"><%= pick(p,'cat') %></p>
+  <h1><%= pick(p,'name') %> <% if (p.badge) { %><span class="st pending"><%= p.badge %></span><% } %></h1>
+  <p class="hint"><%= pick(p,'desc') %></p>
+  <div class="note"><%- ico('lock') %> <%= t('no_password_note') %></div>
+  <% if (p.delivery==='account') { %><div class="note"><%- ico('chat') %> <%= t('whatsapp_note') %></div><% } %>
+ </div>
+ <div class="box">
+  <div class="price" ><%= fmt(p.price) %> <small><%= t('egp') %></small></div>
+  <p class="hint"><%= p.stock===0 ? t('out_of_stock') : t('in_stock') %></p><br>
+  <% if (p.stock===0) { %><button class="btn block" disabled><%= t('out_of_stock') %></button>
+  <% } else if (user) { %><a class="btn block" href="/checkout/<%= p.id %>"><%- ico('cart') %> <%= t('buy') %></a>
+  <% } else { %><a class="btn block" href="/login?next=/checkout/<%= p.id %>"><%= t('login') %></a><% } %>
+ </div>
+</div>
+<%- include('partials/foot') %>

@@ -1,0 +1,21 @@
+<%- include('head') %>
+<h2 class="sec"><%= p && p.id ? t('edit') : t('add') %></h2>
+<% if (err) { %><div class="err"><%= err %></div><% } %>
+<% const v = p || {active:1,stock:-1,delivery:'id',sort:0,price:'',cost:'',badge:''}; %>
+<form class="box" method="post" action="/admin/products"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="id" value="<%= v.id||'' %>">
+<div class="row2"><div><label>الاسم (عربي)</label><input name="name_ar" value="<%= v.name_ar||'' %>" required maxlength="100"></div><div><label>Name (English)</label><input name="name_en" value="<%= v.name_en||'' %>" required maxlength="100" dir="ltr"></div></div>
+<div class="row2"><div><label>الوصف (عربي)</label><textarea name="desc_ar" maxlength="500"><%= v.desc_ar||'' %></textarea></div><div><label>Description (English)</label><textarea name="desc_en" maxlength="500" dir="ltr"><%= v.desc_en||'' %></textarea></div></div>
+<div class="row2"><div><label><%= L('القسم','Category') %></label><select name="category_id"><% cats.forEach(function(c){ %><option value="<%= c.id %>" <%= v.category_id===c.id?'selected':'' %>><%= c.name_en %></option><% }) %></select></div>
+<div><label><%= L('طريقة التسليم','Delivery type') %></label><select name="delivery"><option value="id" <%= v.delivery==='id'?'selected':'' %>><%= L('بالـ ID فقط','Player ID only') %></option><option value="account" <%= v.delivery==='account'?'selected':'' %>><%= L('يحتاج دخول حساب (واتساب)','Needs account login (via WhatsApp)') %></option></select></div></div>
+<div class="row3"><div><label><%= L('تكلفة التاجر','Merchant cost (EGP)') %></label><input id="f-cost" name="cost" type="number" step="0.01" min="0" value="<%= v.cost %>" required></div>
+<div><label><%= L('نسبة الربح %','Profit margin %') %></label><input id="f-margin" name="margin" type="number" step="0.01" min="0"></div>
+<div><label><%= L('سعر البيع','Selling price (EGP)') %></label><input id="f-price" name="price" type="number" step="0.01" min="0.01" value="<%= v.price %>" required></div></div>
+<div class="hint"><%= L('اكتب نسبة الربح أو السعر والتاني بيتحسب تلقائياً','Enter margin or price, the other is calculated automatically') %></div>
+<div class="row3"><div><label><%= L('المخزون (-1 = بلا حد)','Stock (-1 = unlimited)') %></label><input name="stock" type="number" min="-1" value="<%= v.stock %>"></div>
+<div><label><%= L('شارة','Badge') %></label><input name="badge" maxlength="20" value="<%= v.badge||'' %>"></div>
+<div><label><%= L('الترتيب','Sort') %></label><input name="sort" type="number" value="<%= v.sort||0 %>"></div></div>
+<label><%= L('الحقول المطلوبة من العميل (سطر لكل حقل: key|عربي|English|1 للمطلوب)','Customer fields (one per line: key|Arabic|English|1 required)') %></label><textarea name="fields" maxlength="800" dir="ltr"><%= fieldsTxt %></textarea>
+<div class="note"><%- ico('lock') %> <%= L('ممنوع طلب الباسورد في الحقول. الموقع يرفض أي حقل فيه باسورد/سر.','Password/secret fields are blocked by design.') %></div>
+<label><input type="checkbox" name="active" value="1" <%= v.active?'checked':'' %>> <%= L('ظاهر في المتجر','Visible in store') %></label><br>
+<button class="btn"><%= t('save') %></button> <a class="btn ghost" href="/admin/products"><%- ico('arrow','flip') %></a></form>
+<%- include('foot') %>

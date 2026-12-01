@@ -1,0 +1,10 @@
+<%- include('partials/head',{title:t('shop')}) %>
+<h2 class="sec"><%= t('shop') %></h2>
+<form class="filters" method="get" action="/shop"><input name="q" value="<%= q %>" maxlength="60" placeholder="<%= t('search') %>"><% if (c) { %><input type="hidden" name="c" value="<%= c %>"><% } %><button class="btn"><%- ico('search') %></button></form>
+<div class="cats">
+  <a class="cat <%= !c?'on':'' %>" href="/shop"><div class="ic c-purple"><%- ico('gamepad') %></div><%= t('all') %></a>
+  <% cats.forEach(function(k){ %><a class="cat <%= c===k.id?'on':'' %>" href="/shop?c=<%= k.id %>"><div class="ic c-<%= k.color %>"><%- ico(k.icon) %></div><%= pick(k,'name') %></a><% }) %>
+</div>
+<% if (!products.length) { %><p class="hint"><%= t('no_results') %></p><% } %>
+<div class="grid"><% products.forEach(function(p){ %><%- include('partials/pcard',{p:p}) %><% }) %></div>
+<%- include('partials/foot') %>

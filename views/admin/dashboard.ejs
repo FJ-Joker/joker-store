@@ -1,0 +1,23 @@
+<%- include('head') %>
+<div class="stats">
+ <div class="stat g"><small><%= L('الإيرادات','Revenue') %></small><b><%= fmt(stats.revenue) %></b></div>
+ <div class="stat g"><small><%= L('صافي الربح','Net profit') %></small><b><%= fmt(stats.profit) %></b></div>
+ <div class="stat pp"><small><%= L('نسبة الربح','Profit margin') %></small><b><%= fmt(stats.margin) %>%</b></div>
+ <div class="stat"><small><%= L('تكلفة التاجر','Merchant cost') %></small><b><%= fmt(stats.cost) %></b></div>
+ <div class="stat"><small><%= L('طلبات قيد المراجعة','Pending orders') %></small><b><%= stats.pending %></b></div>
+ <div class="stat"><small><%= L('جاري التنفيذ','Processing') %></small><b><%= stats.processing %></b></div>
+ <div class="stat"><small><%= L('المستخدمين','Users') %></small><b><%= stats.users %></b></div>
+ <div class="stat"><small><%= L('تذاكر مفتوحة','Open tickets') %></small><b><%= stats.openTickets %></b></div>
+</div>
+<div class="cols">
+ <div class="box"><h3><%= L('إيرادات آخر 7 أيام','Revenue, last 7 days') %></h3>
+ <% const mx = Math.max.apply(null, days.map(function(d){return d.rev}).concat([1])); %>
+ <div class="chart"><% days.forEach(function(d){ %><div><span><%= fmt(d.rev) %></span><i data-h="<%= Math.round(d.rev/mx*80) %>"></i><span><%= d.label %></span></div><% }) %></div></div>
+ <div class="box"><h3><%= L('الأكثر مبيعاً','Top products') %></h3><table>
+ <% top.forEach(function(r){ %><tr><td><%= L(r.a,r.e) %></td><td>×<%= r.q %></td><td><%= fmt(r.rev) %></td></tr><% }) %>
+ <% if(!top.length){ %><tr><td class="hint"><%= t('no_results') %></td></tr><% } %></table></div>
+</div><br>
+<h3 class="sec"><%= L('آخر الطلبات','Latest orders') %></h3>
+<div class="tw"><table><tr><th><%= t('order_code') %></th><th><%= t('email') %></th><th><%= t('total') %></th><th><%= t('status') %></th></tr>
+<% recent.forEach(function(o){ %><tr><td><a href="/admin/orders/<%= o.id %>"><b><%= o.code %></b></a></td><td><%= o.email %></td><td><%= fmt(o.total) %></td><td><span class="st <%= o.status %>"><%= t(o.status) %></span></td></tr><% }) %></table></div>
+<%- include('foot') %>

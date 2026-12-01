@@ -1,0 +1,10 @@
+<%- include('head') %>
+<h2 class="sec"><%= L('الأقسام','Categories') %></h2>
+<div class="cols"><div class="tw"><table><% cats.forEach(function(c){ %><tr><td><%- ico(c.icon) %></td><td><%= c.name_ar %> / <%= c.name_en %> <% if(!c.active){ %><span class="st rejected">off</span><% } %></td><td><a class="btn ghost sm" href="/admin/categories?edit=<%= c.id %>"><%= t('edit') %></a>
+<form class="inline" method="post" action="/admin/categories/<%= c.id %>/delete" data-confirm="<%= L('تأكيد الحذف؟','Delete?') %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn danger sm"><%= t('delete') %></button></form></td></tr><% }) %></table></div>
+<% const e = edit || {active:1,color:'purple',icon:'gamepad',sort:0}; %>
+<form class="box" method="post" action="/admin/categories"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="id" value="<%= e.id||'' %>">
+<label>الاسم (عربي)</label><input name="name_ar" value="<%= e.name_ar||'' %>" required maxlength="60"><label>Name (English)</label><input name="name_en" value="<%= e.name_en||'' %>" required maxlength="60" dir="ltr">
+<div class="row3"><div><label>Icon</label><select name="icon"><% ['gamepad','crosshair','diamond','target','gift','crown','coin','sword','bolt','star','shield','wallet'].forEach(function(i){ %><option <%= e.icon===i?'selected':'' %>><%= i %></option><% }) %></select></div><div><label><%= L('اللون','Color') %></label><select name="color"><% ['purple','pink','blue','orange','green','red','cyan','gold'].forEach(function(c){ %><option <%= e.color===c?'selected':'' %>><%= c %></option><% }) %></select></div><div><label><%= L('الترتيب','Sort') %></label><input name="sort" type="number" value="<%= e.sort %>"></div></div>
+<label><input type="checkbox" name="active" value="1" <%= e.active?'checked':'' %>> <%= L('ظاهر','Visible') %></label><br><button class="btn"><%= t('save') %></button></form></div>
+<%- include('foot') %>

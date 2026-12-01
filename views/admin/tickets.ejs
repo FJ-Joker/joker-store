@@ -1,0 +1,6 @@
+<%- include('head') %>
+<h2 class="sec"><%= t('tickets') %></h2>
+<div class="tw"><table><tr><th>#</th><th><%= t('subject') %></th><th><%= t('email') %></th><th><%= t('status') %></th><th><%= t('date') %></th></tr>
+<% tickets.forEach(function(k){ %><tr><td><%= k.id %></td><td><a href="/admin/tickets/<%= k.id %>"><%= k.subject %></a></td><td><%= k.email %></td><td><span class="st <%= k.status %>"><%= t(k.status) %></span></td><td><%= fdate(k.updated_at) %></td></tr><% }) %>
+<% if(!tickets.length){ %><tr><td colspan="5" class="hint"><%= t('no_results') %></td></tr><% } %></table></div>
+<%- include('foot') %>

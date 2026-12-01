@@ -1,0 +1,5 @@
+<%- include('partials/head',{title:'#'+tk.id}) %>
+<div class="box"><h2 class="sec">#<%= tk.id %> · <%= tk.subject %> <span class="st <%= tk.status %>"><%= t(tk.status) %></span></h2>
+<% msgs.forEach(function(m){ %><div class="msg <%= m.is_admin?'adm':'' %>"><small><%= m.is_admin ? L('الدعم','Support') : L('أنت','You') %> · <%= fdate(m.created_at) %></small><%= m.body %></div><% }) %>
+<% if (tk.status==='open') { %><form method="post" action="/tickets/<%= tk.id %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><textarea name="message" required maxlength="2000"></textarea><br><br><button class="btn"><%= t('reply') %></button></form><% } %></div>
+<%- include('partials/foot') %>

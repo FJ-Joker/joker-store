@@ -1,0 +1,16 @@
+<%- include('head') %>
+<h2 class="sec"><%= L('كوبونات الخصم','Discount coupons') %></h2>
+<% if (err) { %><div class="err"><%= L('بيانات الكوبون غير صالحة أو الكود مكرر','Invalid coupon data or duplicate code') %></div><% } %>
+<form class="box" method="post" action="/admin/coupons"><input type="hidden" name="_csrf" value="<%= csrf %>">
+<div class="row3"><div><label>Code</label><input name="code" required maxlength="40" dir="ltr"></div>
+<div><label><%= L('النوع','Type') %></label><select name="type"><option value="percent">%</option><option value="fixed"><%= L('مبلغ ثابت','Fixed amount') %></option></select></div>
+<div><label><%= L('القيمة','Value') %></label><input name="value" type="number" step="0.01" min="0.01" required></div></div>
+<div class="row3"><div><label><%= L('حد أدنى للطلب','Min order') %></label><input name="min_total" type="number" step="0.01" min="0" value="0"></div>
+<div><label><%= L('أقصى استخدام (0 = بلا حد)','Max uses (0 = unlimited)') %></label><input name="max_uses" type="number" min="0" value="0"></div>
+<div><label><%= L('ينتهي في','Expires') %></label><input name="expires" type="date"></div></div>
+<label><input type="checkbox" name="per_user_once" value="1" checked> <%= L('مرة واحدة لكل مستخدم','Once per user') %></label><br><button class="btn"><%= t('add') %></button></form><br>
+<div class="tw"><table><tr><th>Code</th><th><%= L('الخصم','Discount') %></th><th><%= L('الاستخدام','Used') %></th><th><%= L('الانتهاء','Expires') %></th><th></th></tr>
+<% coupons.forEach(function(c){ %><tr><td><b dir="ltr"><%= c.code %></b> <% if(!c.active){ %><span class="st rejected">off</span><% } %></td><td><%= c.value %><%= c.type==='percent'?'%':' EGP' %><% if(c.min_total>0){ %> (min <%= c.min_total %>)<% } %></td><td><%= c.used %>/<%= c.max_uses||'∞' %></td><td><%= c.expires_at ? fdate(c.expires_at) : '—' %></td>
+<td><form class="inline" method="post" action="/admin/coupons/<%= c.id %>/toggle"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn ghost sm"><%- ico(c.active?'pause':'play') %></button></form>
+<form class="inline" method="post" action="/admin/coupons/<%= c.id %>/delete" data-confirm="<%= L('تأكيد الحذف؟','Delete?') %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn danger sm"><%= t('delete') %></button></form></td></tr><% }) %></table></div>
+<%- include('foot') %>

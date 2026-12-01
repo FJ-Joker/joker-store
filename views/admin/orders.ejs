@@ -1,0 +1,7 @@
+<%- include('head') %>
+<h2 class="sec"><%= L('الطلبات','Orders') %></h2>
+<form class="filters" method="get"><select name="status"><option value="">—</option><% ['pending','processing','completed','rejected'].forEach(function(s){ %><option value="<%= s %>" <%= st===s?'selected':'' %>><%= t(s) %></option><% }) %></select><input name="q" value="<%= q %>" placeholder="JK-… / email" maxlength="40"><button class="btn"><%- ico('search') %></button></form>
+<div class="tw"><table><tr><th><%= t('order_code') %></th><th><%= t('email') %></th><th><%= L('المنتج','Product') %></th><th><%= t('total') %></th><th><%= L('الربح','Profit') %></th><th><%= t('status') %></th><th><%= t('date') %></th></tr>
+<% orders.forEach(function(o){ %><tr><td><a href="/admin/orders/<%= o.id %>"><b><%= o.code %></b></a></td><td><%= o.email %></td><td><%= pick(o,'product_name') %> ×<%= o.qty %></td><td><%= fmt(o.total) %></td><td><%= fmt(o.total - o.unit_cost*o.qty) %></td><td><span class="st <%= o.status %>"><%= t(o.status) %></span></td><td><%= fdate(o.created_at) %></td></tr><% }) %>
+<% if(!orders.length){ %><tr><td colspan="7" class="hint"><%= t('no_results') %></td></tr><% } %></table></div>
+<%- include('foot') %>

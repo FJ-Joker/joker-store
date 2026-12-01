@@ -5,7 +5,7 @@ const bcrypt = require('bcryptjs');
 const multer = require('multer');
 const path = require('path');
 const crypto = require('crypto');
-const { P, setting, loadSettings, tx, audit, init } = require('./lib/db');
+const { P, setting, loadSettings, tx, audit, init, resetInit } = require('./lib/db');
 const { limiter } = require('./lib/ratelimit');
 const files = require('./lib/files');
 const S = require('./lib/security');
@@ -35,7 +35,7 @@ app.use((req, res, next) => { res.set('Permissions-Policy', 'camera=(), micropho
 app.use(express.static(path.join(__dirname, 'public'), { maxAge: '7d', index: false, dotfiles: 'ignore' }));
 app.use(express.urlencoded({ extended: false, limit: '20kb', parameterLimit: 100 }));
 app.get('/healthz', async (req, res) => res.type('text').send('ok'));
-app.use(async (req, res, next) => { try { await init(); req.st = await loadSettings(); next(); } catch (e) { console.error('db unavailable', e.message); res.status(503).type('text').send('Service temporarily unavailable, please retry in a moment.'); } });
+app.use(async (req, res, next) => { try { try { await init(); req.st = await loadSettings(); } catch (e) { if (!/no such (table|column)/.test(e.message)) throw e; resetInit(); await init(); req.st = await loadSettings(true); } next(); } catch (e) { console.error('db unavailable', e.message); res.status(503).type('text').send('Service temporarily unavailable, please retry in a moment.'); } });
 app.use(S.loadSession);
 
 // language + locals

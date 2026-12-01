@@ -15,6 +15,7 @@ const { clean, toInt, toNum, money, validEmail } = S;
 const app = express();
 app.disable('x-powered-by');
 if (process.env.TRUST_PROXY) app.set('trust proxy', process.env.TRUST_PROXY === 'true' ? 1 : process.env.TRUST_PROXY);
+app.engine('ejs', require('ejs').__express); // explicit so the bundler includes it
 app.set('view engine', 'ejs');
 app.set('views', require('fs').existsSync(path.join(__dirname, 'views')) ? path.join(__dirname, 'views') : path.join(process.env.LAMBDA_TASK_ROOT || process.cwd(), 'views'));
 // make async handlers safe (Express 4 does not catch rejected promises)

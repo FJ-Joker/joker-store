@@ -1,4 +1,5 @@
-node_modules
-data
-.env
 *.log
+.dev.vars
+.env
+data
+node_modules

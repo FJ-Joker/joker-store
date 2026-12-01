@@ -1,0 +1,10 @@
+{
+  "name": "joker-store",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": "./public" },
+  "alias": { "iconv-lite": "./src/iconv-stub.js" },
+  "vars": { "NODE_ENV": "production" },
+  "observability": { "enabled": true }
+}

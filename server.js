@@ -1,7 +1,7 @@
 'use strict';
 const express = require('express');
 const helmet = require('helmet');
-const bcrypt = require('bcryptjs');
+const pw_ = require('./lib/passwords');
 const multer = require('multer');
 const path = require('path');
 const crypto = require('crypto');
@@ -15,13 +15,11 @@ const { clean, toInt, toNum, money, validEmail } = S;
 const app = express();
 app.disable('x-powered-by');
 if (process.env.TRUST_PROXY) app.set('trust proxy', process.env.TRUST_PROXY === 'true' ? 1 : process.env.TRUST_PROXY);
-app.engine('ejs', require('ejs').__express); // explicit so the bundler includes it
-app.set('view engine', 'ejs');
-app.set('views', require('fs').existsSync(path.join(__dirname, 'views')) ? path.join(__dirname, 'views') : path.join(process.env.LAMBDA_TASK_ROOT || process.cwd(), 'views'));
+require('./lib/viewengine').install(app); // precompiled views (no eval)
 // make async handlers safe (Express 4 does not catch rejected promises)
 const aw = (f) => (typeof f === 'function' && f.length < 4 ? (req, res, next) => Promise.resolve(f(req, res, next)).catch(next) : f);
 for (const m of ['get', 'post']) { const o = app[m].bind(app); app[m] = (p, ...h) => (h.length ? o(p, ...h.map(aw)) : o(p)); }
-app.use((req, res, next) => { req.cip = String(req.headers['x-nf-client-connection-ip'] || String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress || '').slice(0, 64); next(); });
+app.use((req, res, next) => { req.cip = String(req.headers['cf-connecting-ip'] || String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress || '').slice(0, 64); next(); });
 
 app.use(helmet({
   contentSecurityPolicy: { useDefaults: false, directives: {
@@ -32,7 +30,7 @@ app.use(helmet({
   referrerPolicy: { policy: 'same-origin' }, crossOriginEmbedderPolicy: false,
 }));
 app.use((req, res, next) => { res.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()'); next(); });
-app.use(express.static(path.join(__dirname, 'public'), { maxAge: '7d', index: false, dotfiles: 'ignore' }));
+if (process.env.LOCAL_STATIC) app.use(express.static(path.join(__dirname, 'public'), { maxAge: '7d', index: false, dotfiles: 'ignore' })); // on Cloudflare static files are served by the assets layer
 app.use(express.urlencoded({ extended: false, limit: '20kb', parameterLimit: 100 }));
 app.get('/healthz', async (req, res) => res.type('text').send('ok'));
 app.use(async (req, res, next) => { try { try { await init(); req.st = await loadSettings(); } catch (e) { if (!/no such (table|column)/.test(e.message)) throw e; resetInit(); await init(); req.st = await loadSettings(true); } next(); } catch (e) { console.error('db unavailable', e.message); res.status(503).type('text').send('Service temporarily unavailable, please retry in a moment.'); } });
@@ -76,7 +74,7 @@ const authLimiter = limiter({ name: 'auth', windowMs: 15 * 60e3, limit: 20, hand
 const writeLimiter = limiter({ name: 'write', windowMs: 60 * 60e3, limit: 30, handler: (req, res) => res.status(429).render('error', { code: 429, msg: 'Too many requests. Try again later.' }) });
 const post = (p, ...h) => app.post(p, ...h.slice(0, -1), S.csrfCheck, h[h.length - 1]);
 const render = (res, view, data = {}) => res.render(view, data);
-const dummyHash = bcrypt.hashSync('dummy-password-for-timing', 12);
+const dummyHash = 'pbkdf2$100000$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
 
 // ---------- public pages ----------
 app.get('/', async (req, res) => {
@@ -114,7 +112,7 @@ post('/register', authLimiter, async (req, res) => {
   if (!/[a-zA-Z\u0600-\u06ff]/.test(pw) || !/[0-9]/.test(pw)) return fail(req.lang === 'ar' ? 'كلمة المرور لازم فيها حروف وأرقام' : 'Password needs letters and numbers');
   if (pw !== pw2) return fail(req.lang === 'ar' ? 'كلمتا المرور غير متطابقتين' : 'Passwords do not match');
   if (await P('SELECT 1 FROM users WHERE email=?').get(v.email)) return fail(req.lang === 'ar' ? 'البريد مستخدم بالفعل' : 'Email already registered');
-  const r = await P('INSERT INTO users(email,name,phone,pass_hash,created_at) VALUES(?,?,?,?,?)').run(v.email, v.name, v.phone, bcrypt.hashSync(pw, 12), Date.now());
+  const r = await P('INSERT INTO users(email,name,phone,pass_hash,created_at) VALUES(?,?,?,?,?)').run(v.email, v.name, v.phone, await pw_.hash(pw), Date.now());
   S.createSession(res, Number(r.lastInsertRowid), 'user', 0);
   audit(Number(r.lastInsertRowid), 'register', v.email, req.cip);
   res.redirect('/account');
@@ -126,9 +124,9 @@ post('/login', authLimiter, async (req, res) => {
   const next = safeNext(req.body.next);
   const bad = () => res.status(401).render('login', { err: req.lang === 'ar' ? 'بيانات الدخول غير صحيحة' : 'Invalid credentials', next, email });
   const u = await P('SELECT * FROM users WHERE email=?').get(email);
-  if (!u) { bcrypt.compareSync(pw, dummyHash); return bad(); }
+  if (!u) { await pw_.verify(pw, dummyHash); return bad(); }
   if (u.locked_until > Date.now()) return res.status(429).render('login', { err: req.lang === 'ar' ? 'الحساب مقفول مؤقتاً، حاول بعد شوية' : 'Account temporarily locked, try again later', next, email });
-  if (!bcrypt.compareSync(pw, u.pass_hash)) {
+  if (!(await pw_.verify(pw, u.pass_hash))) {
     const f = u.failed_logins + 1;
     await P('UPDATE users SET failed_logins=?, locked_until=? WHERE id=?').run(f >= 5 ? 0 : f, f >= 5 ? Date.now() + 15 * 60e3 : 0, u.id);
     audit(u.id, 'login_fail', '', req.cip);
@@ -150,8 +148,8 @@ app.get('/account', S.requireAuth, async (req, res) => {
 post('/account/password', S.requireAuth, authLimiter, async (req, res) => {
   const u = await P('SELECT * FROM users WHERE id=?').get(req.user.id);
   const cur = String(req.body.current || ''), pw = String(req.body.password || '');
-  if (!bcrypt.compareSync(cur, u.pass_hash) || pw.length < 8 || Buffer.byteLength(pw) > 72 || !/[0-9]/.test(pw) || !/[a-zA-Z\u0600-\u06ff]/.test(pw)) return res.redirect('/account?pw=bad');
-  await P('UPDATE users SET pass_hash=? WHERE id=?').run(bcrypt.hashSync(pw, 12), u.id);
+  if (!(await pw_.verify(cur, u.pass_hash)) || pw.length < 8 || Buffer.byteLength(pw) > 72 || !/[0-9]/.test(pw) || !/[a-zA-Z\u0600-\u06ff]/.test(pw)) return res.redirect('/account?pw=bad');
+  await P('UPDATE users SET pass_hash=? WHERE id=?').run(await pw_.hash(pw), u.id);
   await S.revokeSessions(u.id);
   S.createSession(res, u.id, u.role, u.sess_ver + 1);
   audit(u.id, 'password_change', '', req.cip);
